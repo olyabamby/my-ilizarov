@@ -6,10 +6,63 @@
 @media(max-width:390px){main{padding-left:11px;padding-right:11px}.card{padding:15px;border-radius:20px}.progress-card{padding:18px}.progress-big{font-size:35px}.progress-unit{font-size:17px}.progress-big .total-of{font-size:13px}.hero-mark{transform:scale(.85);transform-origin:top right;margin-left:-8px}.turn{padding:11px 9px}.turn-icon{width:34px;height:34px;flex-basis:34px;border-radius:11px}.turn button{gap:7px}.turn-num{font-size:13px}.turn-time{font-size:21px}.settings-grid{gap:10px}.settings-grid input,.settings-grid select{padding:11px 8px;font-size:15px}.settings-grid input[type=time]{padding:11px 3px;font-size:15px}.tabs button{font-size:12px}}
 @media(min-width:600px){main{padding:22px 20px 45px}.card{padding:22px}.progress-card{padding:25px}.ring-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Hexapod mode: quiet pastel extension, isolated from the original tracking screens. */
+.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hex-stage-card{background:#fffaf8;border-color:#eadfdd;box-shadow:none}
+.hex-kicker{font-size:10px;letter-spacing:.16em;color:#9b8582;font-weight:700}
+.hex-status{background:#e5efe4;color:#64836a;text-transform:none;letter-spacing:0;font-size:11px;font-weight:650}
+.hex-stage-number{font-size:38px;line-height:1.1;font-weight:450;letter-spacing:-.05em;color:#5b4d50;margin:9px 0 13px}
+.hex-stage-track{height:5px;background:#eee6e2;border-radius:20px;overflow:hidden}
+.hex-stage-track>div{height:100%;width:0;background:#a9c5aa;border-radius:20px;transition:width .2s}
+.hex-stage-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}
+.hex-stage-nav button{font-size:11px;padding:8px 9px;color:#7e6c6b;border-color:#e9dfdc}
+.hex-stage-nav span{font-size:11px;color:#998784}
+.hex-session-bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 10px}
+.hex-session-bar{height:5px;border-radius:20px;background:#e9e2df;border:0;padding:0}
+.hex-session-bar.done{background:#91b596}
+.hex-session-bar.active{background:#c9aab6}
+.hex-session-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.hex-session-nav button{border:1px solid #ece3df;border-radius:12px;background:#f6f2ef;color:#a39793;padding:10px 5px;font-size:13px;font-weight:600}
+.hex-session-nav button.done{background:#e5efe4;border-color:#d5e5d4;color:#66856c}
+.hex-session-nav button.active{background:#f1e5e9;border-color:#c9aab6;color:#765c68}
+.hex-struts{display:flex;flex-direction:column;gap:0}
+.hex-strut{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #f0e9e6}
+.hex-strut:last-child{border-bottom:0}
+.hex-strut-name{font-size:14px;color:#776866;font-weight:550}
+.hex-value{width:88px;min-width:88px;height:46px;border:1px solid #e8dfdc;border-radius:12px;background:#f5f1ee;color:#66515c;font-size:19px;font-weight:600;padding:0;box-shadow:none}
+.hex-value.done{background:#e1eee1;border-color:#a8c6aa;color:#587b60}
+.hex-value:active{transform:scale(.98)}
+.hex-hint{margin-top:10px;color:#a18f8b;font-size:11px}
+.hex-details summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;cursor:pointer;color:#5c4e50}
+.hex-details summary::-webkit-details-marker{display:none}
+.hex-details summary strong{display:block;font-size:15px;font-weight:650}
+.hex-details summary small{display:block;font-size:11px;color:#9b8985;margin-top:3px}
+.hex-chevron{font-size:20px;color:#9b8985;transition:transform .2s}
+.hex-details[open] .hex-chevron{transform:rotate(180deg)}
+.hex-measurements{margin-top:15px}
+.hex-measurement-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:8px 0;border-bottom:1px solid #f0e9e6;font-size:12px;color:#796967}
+.hex-measurement-row:first-child{color:#a18f8b;font-size:10px}
+.hex-measurement-row span:last-child{text-align:right;color:#66515c;font-weight:600}
+.full-button{width:100%;padding:13px!important;background:#fffaf8!important;border-color:#e8ddda!important;color:#79676a!important}
+.backup-card{background:#fffdfa;box-shadow:none}
+.backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
+.backup-actions button{min-height:44px;line-height:1.3}
+.hex-table-dialog{width:min(720px,calc(100% - 24px));max-width:720px;max-height:85vh;border:1px solid #e8dfdc;border-radius:20px;padding:18px;color:#514548}
+.hex-table-dialog h2{font-size:20px;margin:0;font-weight:650}
+.hex-table-scroll{overflow:auto;max-height:62vh;border:1px solid #eee6e2;border-radius:12px}
+.hex-table-scroll table{border-collapse:collapse;width:100%;min-width:540px;font-size:11px;font-variant-numeric:tabular-nums}
+.hex-table-scroll th,.hex-table-scroll td{padding:8px 7px;border-bottom:1px solid #eee7e3;text-align:right;white-space:nowrap}
+.hex-table-scroll th:first-child,.hex-table-scroll td:first-child{text-align:left;position:sticky;left:0;background:#fffdfa}
+.hex-table-scroll thead th{position:sticky;top:0;background:#f5efec;color:#897875;font-weight:650}
+.hex-table-scroll tr.stage-start td{background:#faf5f2;font-weight:650;color:#655457}
+.hex-table-dialog .form-actions{margin-top:12px}
+@media(max-width:390px){.tabs button{padding:11px 4px;font-size:11px}.hex-stage-nav button{font-size:10px;padding:8px 6px}.hex-value{width:82px;min-width:82px}}
+
 </style>
 </head><body>
 <header><div class="eyebrow">МОЙ ИЛИЗАРОВ · РЕЖИМ ДВИЖЕНИЯ</div><h1>Держим<br>ритм.</h1><p id="headerDate">Сегодня — день, который ты проходишь для себя</p></header>
-<main><div class="tabs"><button id="tabTurns" class="active">⌁ Крутки</button><button id="tabDressings">▦ Перевязки и события</button></div>
+<main><div class="tabs"><button id="tabTurns" class="active">⌁ Крутки</button><button id="tabDressings">▦ Перевязки и события</button><button id="tabHexapod">◌ Гексапод</button></div>
 <section id="turnsPanel">
  <div class="card progress-card"><div class="progress-top"><div><div class="progress-caption">ТВОЙ ПУТЬ</div><div class="progress-big"><span id="totalValue">0</span><span class="progress-unit">мм</span><span class="total-of">из <span id="totalGoalLabel">30</span> мм</span></div></div><div class="hero-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></div></div><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div><div class="progress-foot"><span><b id="totalPercent">0%</b> пути пройдено</span><span>Сегодня: <b><span id="progressValue">0</span> мм</b></span></div><div class="today-mini"><span>Сегодняшние отметки</span><b id="doneCount">0 из 4</b></div><div id="celebration" class="celebration hidden"></div></div>
  <div class="card"><div class="section-head"><div><div class="title" id="todayHeading">Крутки на сегодня</div><div class="sub" id="progressText">Каждая отметка приближает конец сегодняшнего дня</div></div><span class="pill">твой ритм</span></div><div id="newDayPrompt" class="note hidden" style="margin-bottom:12px"><div style="font-size:15px;margin-bottom:6px;color:var(--ink)">Пора начать новый день</div><div class="sub" style="margin-bottom:10px">Вчерашние отметки останутся в истории. Сегодня начнутся четыре новые крутки.</div><button class="primary" id="beginDay">Начать новый день</button></div><div class="ring-grid" id="ringGrid"></div></div>
@@ -19,9 +72,35 @@
 <section id="dressingsPanel" class="hidden"><div class="card"><div class="section-head"><div><div class="title">Календарь восстановления</div><div class="sub">События и история по датам</div></div><button class="primary" id="addEvent">＋ Событие</button></div><div class="calendar-head"><button id="prevMonth">‹</button><strong id="monthTitle">Октябрь 2026</strong><button id="nextMonth">›</button></div><div class="calendar" id="calendar"></div><div class="legend"><span>🟣 Госпитализация</span><span>🔴 Операция</span><span>🔵 Перевязка</span><span>🟢 Крутка</span><span>◌ Прогноз</span></div><div class="note" id="selectedDayNote" style="margin-top:13px">Выбери дату.</div></div>
  <div class="card"><div class="section-head"><div><div class="title">История событий</div><div class="sub">Редактирование спрятано в меню ···</div></div></div><div id="eventList"></div></div>
  <div class="card"><div class="title" style="margin-bottom:12px">Прогноз перевязок</div><div class="settings-grid"><div><label for="interval">Интервал</label><select id="interval"><option value="1">Каждый день</option><option value="2" selected>Через день</option><option value="3">Раз в 3 дня</option><option value="4">Раз в 4 дня</option><option value="7">Раз в 7 дней</option></select></div><div><label for="horizon">Показать вперёд</label><select id="horizon"><option value="7">7 дней</option><option value="14" selected>14 дней</option><option value="30">30 дней</option></select></div></div><div class="sub" id="nextDate" style="margin-top:12px"></div></div>
- <div class="card"><div class="title">Данные и резервная копия</div><div class="sub">История сохраняется в локальной базе данных этого браузера. Экспортируй резервную копию перед очисткой данных сайта или сменой устройства.</div><button class="secondary" id="exportAll" style="width:100%;margin-top:12px">Скачать резервную копию</button></div>
-</section></main>
+</section>
+<section id="hexapodPanel" class="hidden">
+ <div class="card hex-stage-card">
+  <div class="row between"><div class="hex-kicker">ТЕКУЩИЙ ЭТАП</div><span class="pill hex-status">В процессе</span></div>
+  <div class="hex-stage-number" id="hexStageLabel">0 из 7</div>
+  <div class="hex-stage-track"><div id="hexStageFill"></div></div>
+  <div class="hex-stage-nav"><button class="secondary" id="hexPrevStage" type="button">← Предыдущий</button><span id="hexStageCaption">Этап 0</span><button class="secondary" id="hexNextStage" type="button">Следующий →</button></div>
+ </div>
+ <div class="card">
+  <div class="section-head"><div><div class="title">Сеансы этапа</div><div class="sub" id="hexSessionSummary">0 из 4 сеансов выполнено</div></div></div>
+  <div class="hex-session-bars" id="hexSessionBars"></div>
+  <div class="hex-session-nav" id="hexSessionNav"></div>
+ </div>
+ <div class="card">
+  <div class="section-head"><div><div class="title" id="hexSessionTitle">Сеанс 1 из 4</div><div class="sub">Нажми на значение после выполнения действия</div></div></div>
+  <div id="hexStruts" class="hex-struts"></div>
+  <div class="sub hex-hint">Нажатое значение подсвечивается зелёным. Ноль тоже можно отметить.</div>
+ </div>
+ <div class="card">
+  <details class="hex-details"><summary><span><strong>Показатели этапа</strong><small>Начальные и итоговые значения, мм</small></span><span class="hex-chevron">⌄</span></summary>
+   <div id="hexStageMeasurements" class="hex-measurements"></div>
+  </details>
+ </div>
+ <div class="card"><button class="secondary full-button" id="openHexTable" type="button">Полная таблица</button></div>
+</section>
+<div class="card backup-card"><div class="title">Данные и резервная копия</div><div class="sub">Импортируй резервную копию из предыдущей версии или сохрани все текущие данные. История круток, перевязок и настройки будут перенесены.</div><div class="backup-actions"><button class="secondary" id="importBackup" type="button">＋ Импортировать данные</button><button class="secondary" id="exportBackup" type="button">↓ Экспортировать данные</button></div><input id="backupFile" type="file" accept=".json,application/json" hidden></div>
+</main>
 <div id="finishScreen" class="finish-screen hidden" role="dialog" aria-modal="true" aria-labelledby="finishTitle"><div class="finish-inner"><div class="finish-rings" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="finish-kicker">СЕГОДНЯ МОЖНО ОТДОХНУТЬ</div><h2 class="finish-title" id="finishTitle">На сегодня всё.</h2><p class="finish-copy" id="finishCopy">Ты выполнила свой план. Закрой день бережно к себе. Завтра продолжим с нового шага.</p><button class="primary finish-button" id="finishClose">Иду отдыхать</button></div></div>
 <dialog id="historyDialog" class="history-dialog"><h2>История круток</h2><p class="sub">Выбери дату, отметь выполненные крутки или сохрани день как паузу. Пустые даты сами в истории не появляются.</p><div class="history-editor"><label for="historyDate">Дата</label><input id="historyDate" type="date"><label style="margin-top:12px">Состояние дня</label><div class="history-state-options"><label><input type="radio" name="historyStatus" value="normal" checked> Обычный день</label><label><input type="radio" name="historyStatus" value="pause"> Пауза</label></div><div id="historySlots" class="history-checks" style="margin-top:12px"><label><input type="checkbox" data-manager-slot="0"> Крутка 1</label><label><input type="checkbox" data-manager-slot="1"> Крутка 2</label><label><input type="checkbox" data-manager-slot="2"> Крутка 3</label><label><input type="checkbox" data-manager-slot="3"> Крутка 4</label></div><div class="form-actions"><button type="button" class="secondary" id="historyLoad">Загрузить дату</button><button type="button" class="primary" id="historySave">Сохранить день</button></div><div class="history-manager-list" id="historyManagerList"></div><div class="form-actions"><button type="button" class="secondary" id="historyExport">Экспорт копии</button><button type="button" class="primary" id="historyClose">Закрыть</button></div></div></dialog>
 <dialog id="eventDialog"><form id="eventForm"><h2 id="dialogTitle">Новое событие</h2><input id="editId" type="hidden"><label for="eventDate">Дата</label><input id="eventDate" type="date" required><label for="eventKind" style="margin-top:12px">Тип события</label><select id="eventKind"><option value="hospitalization">Госпитализация</option><option value="operation">Операция</option><option value="dressing">Перевязка</option><option value="turn">Крутка</option></select><label for="eventTitle" style="margin-top:12px">Название</label><input id="eventTitle" maxlength="90" placeholder="Например, перевязка"><label for="eventDetail" style="margin-top:12px">Заметка</label><input id="eventDetail" maxlength="220" placeholder="Необязательно"><div class="form-actions"><button type="button" class="secondary" id="cancelEvent">Отмена</button><button type="submit" class="primary">Сохранить</button></div></form></dialog>
+<dialog id="hexTableDialog" class="hex-table-dialog"><div class="section-head"><div><h2>Полная таблица</h2><div class="sub">Значения из исходной таблицы</div></div><button class="icon-btn" id="closeHexTable" type="button" aria-label="Закрыть">×</button></div><div class="hex-table-scroll"><table id="hexFullTable"></table></div><div class="form-actions"><button class="secondary" id="closeHexTableBottom" type="button">Закрыть</button></div></dialog>
 <script src="app.js"></script></body></html>
