@@ -78,7 +78,7 @@
 <section id="hexapodPanel" class="hidden">
  <div class="card hex-stage-card">
   <div class="row between"><div class="hex-kicker">ТЕКУЩИЙ ЭТАП</div><span class="pill hex-status">В процессе</span></div>
-  <div class="hex-stage-number" id="hexStageLabel">0 из 7</div>
+  <div class="hex-stage-number" id="hexStageLabel">0 из 13</div>
   <div class="hex-stage-track"><div id="hexStageFill"></div></div><div class="hex-stage-steps" id="hexStageSteps" aria-label="Этапы коррекции"></div>
   <div class="hex-stage-nav"><button class="secondary" id="hexPrevStage" type="button">← Предыдущий</button><span id="hexStageCaption">Этап 0</span><button class="secondary" id="hexNextStage" type="button">Следующий →</button></div>
  </div>
@@ -105,7 +105,7 @@
  </div>
  <div class="card"><button class="secondary full-button" id="openHexTable" type="button">Открыть полную таблицу →</button></div>
 </section>
-<section id="tablePanel" class="hidden"><div class="card hex-table-card"><div class="section-head"><div><div class="title">Полная таблица</div><div class="sub">Все значения из исходной таблицы, включая итог Day 7</div></div></div><div class="hex-table-wrap"><table id="hexFullTable" class="hex-full-table"></table></div></div></section>
+<section id="tablePanel" class="hidden"><div class="card hex-table-card"><div class="section-head"><div><div class="title">Полная таблица</div><div class="sub">Все значения из исходной таблицы, включая итог Day 13</div></div></div><div class="hex-table-wrap"><table id="hexFullTable" class="hex-full-table"></table></div></div></section>
 <div class="card backup-card"><div class="title">Данные и резервная копия</div><div class="sub">Импортируй резервную копию из предыдущей версии или сохрани все текущие данные. Один файл содержит крутки, перевязки, события, настройки и прогресс гексапода.</div><div class="backup-actions"><button class="secondary" id="importBackup" type="button">＋ Импортировать данные</button><button class="secondary" id="exportBackup" type="button">↓ Экспортировать данные</button></div><input id="backupFile" type="file" accept=".json,application/json" hidden></div>
 </main>
 <div id="finishScreen" class="finish-screen hidden" role="dialog" aria-modal="true" aria-labelledby="finishTitle"><div class="finish-inner"><div class="finish-rings" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="finish-kicker">СЕГОДНЯ МОЖНО ОТДОХНУТЬ</div><h2 class="finish-title" id="finishTitle">На сегодня всё.</h2><p class="finish-copy" id="finishCopy">Ты выполнила свой план. Закрой день бережно к себе. Завтра продолжим с нового шага.</p><button class="primary finish-button" id="finishClose">Иду отдыхать</button></div></div>
