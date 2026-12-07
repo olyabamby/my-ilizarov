@@ -65,28 +65,587 @@ $('dailyTarget').onchange=e=>{state.dailyTarget=Math.max(.1,Math.min(10,Number(e
 $('totalGoal').onchange=e=>{state.totalGoal=Math.max(.1,Number(e.target.value)||30);save();renderTurns()};$('resetTurns').onclick=()=>{if(confirm('Снять все отметки за сегодня?')){delete state.completed[dayKey()];state.turnLogs=state.turnLogs.filter(l=>l.date!==dayKey());save();renderTurns();renderTurnHistory()}};$('interval').onchange=e=>{state.interval=Number(e.target.value);save();renderCalendar();renderEvents()};$('horizon').onchange=e=>{state.horizon=Number(e.target.value);save();renderCalendar();renderEvents()};$('prevMonth').onclick=()=>{const d=monthDate();d.setMonth(d.getMonth()-1);state.month=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;save();renderCalendar()};$('nextMonth').onclick=()=>{const d=monthDate();d.setMonth(d.getMonth()+1);state.month=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;save();renderCalendar()};$('addEvent').onclick=()=>openEvent();$('cancelEvent').onclick=()=>$('eventDialog').close();$('eventForm').onsubmit=e=>{e.preventDefault();const id=$('editId').value||crypto.randomUUID?.()||String(Date.now()),obj={id,date:$('eventDate').value,kind:$('eventKind').value,title:$('eventTitle').value.trim()||kindInfo[$('eventKind').value].label,detail:$('eventDetail').value.trim()};const idx=state.events.findIndex(x=>x.id===id);if(idx>=0)state.events[idx]=obj;else state.events.push(obj);state.events.sort((a,b)=>a.date.localeCompare(b.date));state.selected=obj.date;save();$('eventDialog').close();renderAll()};
 // Hexapod protocol data transcribed from the user's spreadsheet. Values are displayed as supplied.
 const HEX_STAGES=[
- {start:['182,00','196,00','135,00','173,00','136,00','171,00'],end:['181,00','197,50','134,25','175,25','136,00','174,25'],sessions:[['-1','+1','-1','+2','+0','+3'],['-1','+2','-1','+2','+0','+3'],['-1','+1','+0','+3','+0','+3'],['-1','+2','-1','+2','+0','+4']]},
- {start:['181,00','197,50','134,25','175,25','136,00','174,25'],end:['180,00','198,75','133,50','177,50','136,25','177,25'],sessions:[['-1','+1','-1','+2','+0','+3'],['-1','+1','-1','+2','+1','+3'],['-1','+2','+0','+3','+0','+3'],['-1','+1','-1','+2','+0','+3']]},
- {start:['180,00','198,75','133,50','177,50','136,25','177,25'],end:['179,00','200,25','132,75','179,75','136,25','180,50'],sessions:[['-1','+2','-1','+2','+0','+3'],['-1','+1','-1','+2','+0','+3'],['-1','+2','-1','+3','+0','+3'],['-1','+1','+0','+2','+0','+4']]},
- {start:['179,00','200,25','132,75','179,75','136,25','180,50'],end:['178,25','201,75','132,00','182,00','136,50','183,50'],sessions:[['+0','+1','-1','+2','+0','+3'],['-1','+2','-1','+2','+0','+3'],['-1','+1','-1','+3','+0','+3'],['-1','+2','+0','+2','+1','+3']]},
- {start:['178,25','201,75','132,00','182,00','136,50','183,50'],end:['177,25','203,00','131,00','184,25','136,50','186,75'],sessions:[['-1','+1','-1','+2','+0','+3'],['-1','+1','-1','+2','+0','+3'],['-1','+2','-1','+3','+0','+3'],['-1','+1','-1','+2','+0','+4']]},
- {start:['177,25','203,00','131,00','184,25','136,50','186,75'],end:['176,25','204,50','130,25','186,50','136,50','189,75'],sessions:[['-1','+2','+0','+2','+0','+3'],['-1','+1','-1','+2','+0','+3'],['-1','+1','-1','+3','+0','+3'],['-1','+2','-1','+2','+0','+3']]},
- {start:['176,25','204,50','130,25','186,50','136,50','189,75'],end:['175,25','205,75','129,50','188,75','136,75','193,00'],sessions:[['-1','+1','+0','+2','+0','+3'],['-1','+2','-1','+2','+1','+3'],['-1','+1','-1','+2','+0','+3'],['-1','+1','-1','+3','+0','+4']]}
-,
- {start:['175,25','205,75','129,50','188,75','136,75','193,00'],end:['175,75','206,00','130,25','189,25','137,75','194,00'],sessions:[['+0','+0','+1','+0','+1','+1'],['+1','+1','+1','+1','+1','+1'],['+0','+0','+1','+0','+1','+1'],['+1','+0','+0','+1','+1','+1']]},
- {start:['175,75','206,00','130,25','189,25','137,75','194,00'],end:['176,00','206,50','131,25','189,75','138,50','194,75'],sessions:[['+0','+1','+1','+0','+1','+1'],['+1','+0','+1','+1','+1','+1'],['+0','+0','+1','+0','+0','+0'],['+0','+1','+1','+1','+1','+1']]},
- {start:['176,00','206,50','131,25','189,75','138,50','194,75'],end:['176,50','206,75','132,00','190,00','139,50','195,75'],sessions:[['+1','+0','+1','+0','+1','+1'],['+0','+0','+1','+0','+1','+1'],['+1','+1','+0','+1','+1','+1'],['+0','+0','+1','+0','+1','+1']]},
- {start:['176,50','206,75','132,00','190,00','139,50','195,75'],end:['177,00','207,00','133,00','190,50','140,50','196,75'],sessions:[['+1','+0','+1','+1','+1','+1'],['+0','+1','+1','+0','+1','+1'],['+0','+0','+1','+1','+1','+1'],['+1','+0','+1','+0','+1','+1']]},
- {start:['177,00','207,00','133,00','190,50','140,50','196,75'],end:['177,25','207,50','133,75','191,00','141,25','197,75'],sessions:[['+0','+1','+1','+1','+1','+1'],['+1','+0','+0','+0','+1','+1'],['+0','+0','+1','+0','+0','+1'],['+0','+1','+1','+1','+1','+1']]},
- {start:['177,25','207,50','133,75','191,00','141,25','197,75'],end:['177,75','207,75','134,75','191,50','142,25','198,50'],sessions:[['+1','+0','+1','+0','+1','+0'],['+0','+0','+1','+1','+1','+1'],['+1','+1','+1','+0','+1','+1'],['+0','+0','+1','+1','+1','+1']]}];
-// Начиная с Day 7, два соседних назначения объединены в один сеанс.
+ {
+  "start": [
+   "182,00",
+   "196,00",
+   "135,00",
+   "173,00",
+   "136,00",
+   "171,00"
+  ],
+  "end": [
+   "181,00",
+   "197,50",
+   "134,25",
+   "175,25",
+   "136,00",
+   "174,25"
+  ],
+  "sessions": [
+   [
+    "-1",
+    "+1",
+    "-1",
+    "+2",
+    "+0",
+    "+3"
+   ],
+   [
+    "-1",
+    "+2",
+    "-1",
+    "+2",
+    "+0",
+    "+3"
+   ],
+   [
+    "-1",
+    "+1",
+    "+0",
+    "+3",
+    "+0",
+    "+3"
+   ],
+   [
+    "-1",
+    "+2",
+    "-1",
+    "+2",
+    "+0",
+    "+4"
+   ]
+  ]
+ },
+ {
+  "start": [
+   "181,00",
+   "197,50",
+   "134,25",
+   "175,25",
+   "136,00",
+   "174,25"
+  ],
+  "end": [
+   "180,00",
+   "198,75",
+   "133,50",
+   "177,50",
+   "136,25",
+   "177,25"
+  ],
+  "sessions": [
+   [
+    "-1",
+    "+1",
+    "-1",
+    "+2",
+    "+0",
+    "+3"
+   ],
+   [
+    "-1",
+    "+1",
+    "-1",
+    "+2",
+    "+1",
+    "+3"
+   ],
+   [
+    "-1",
+    "+2",
+    "+0",
+    "+3",
+    "+0",
+    "+3"
+   ],
+   [
+    "-1",
+    "+1",
+    "-1",
+    "+2",
+    "+0",
+    "+3"
+   ]
+  ]
+ },
+ {
+  "start": [
+   "180,00",
+   "198,75",
+   "133,50",
+   "177,50",
+   "136,25",
+   "177,25"
+  ],
+  "end": [
+   "179,00",
+   "200,25",
+   "132,75",
+   "179,75",
+   "136,25",
+   "180,50"
+  ],
+  "sessions": [
+   [
+    "-1",
+    "+2",
+    "-1",
+    "+2",
+    "+0",
+    "+3"
+   ],
+   [
+    "-1",
+    "+1",
+    "-1",
+    "+2",
+    "+0",
+    "+3"
+   ],
+   [
+    "-1",
+    "+2",
+    "-1",
+    "+3",
+    "+0",
+    "+3"
+   ],
+   [
+    "-1",
+    "+1",
+    "+0",
+    "+2",
+    "+0",
+    "+4"
+   ]
+  ]
+ },
+ {
+  "start": [
+   "179,00",
+   "200,25",
+   "132,75",
+   "179,75",
+   "136,25",
+   "180,50"
+  ],
+  "end": [
+   "178,25",
+   "201,75",
+   "132,00",
+   "182,00",
+   "136,50",
+   "183,50"
+  ],
+  "sessions": [
+   [
+    "+0",
+    "+1",
+    "-1",
+    "+2",
+    "+0",
+    "+3"
+   ],
+   [
+    "-1",
+    "+2",
+    "-1",
+    "+2",
+    "+0",
+    "+3"
+   ],
+   [
+    "-1",
+    "+1",
+    "-1",
+    "+3",
+    "+0",
+    "+3"
+   ],
+   [
+    "-1",
+    "+2",
+    "+0",
+    "+2",
+    "+1",
+    "+3"
+   ]
+  ]
+ },
+ {
+  "start": [
+   "178,25",
+   "201,75",
+   "132,00",
+   "182,00",
+   "136,50",
+   "183,50"
+  ],
+  "end": [
+   "177,25",
+   "203,00",
+   "131,00",
+   "184,25",
+   "136,50",
+   "186,75"
+  ],
+  "sessions": [
+   [
+    "-1",
+    "+1",
+    "-1",
+    "+2",
+    "+0",
+    "+3"
+   ],
+   [
+    "-1",
+    "+1",
+    "-1",
+    "+2",
+    "+0",
+    "+3"
+   ],
+   [
+    "-1",
+    "+2",
+    "-1",
+    "+3",
+    "+0",
+    "+3"
+   ],
+   [
+    "-1",
+    "+1",
+    "-1",
+    "+2",
+    "+0",
+    "+4"
+   ]
+  ]
+ },
+ {
+  "start": [
+   "177,25",
+   "203,00",
+   "131,00",
+   "184,25",
+   "136,50",
+   "186,75"
+  ],
+  "end": [
+   "176,25",
+   "204,50",
+   "130,25",
+   "186,50",
+   "136,50",
+   "189,75"
+  ],
+  "sessions": [
+   [
+    "-1",
+    "+2",
+    "+0",
+    "+2",
+    "+0",
+    "+3"
+   ],
+   [
+    "-1",
+    "+1",
+    "-1",
+    "+2",
+    "+0",
+    "+3"
+   ],
+   [
+    "-1",
+    "+1",
+    "-1",
+    "+3",
+    "+0",
+    "+3"
+   ],
+   [
+    "-1",
+    "+2",
+    "-1",
+    "+2",
+    "+0",
+    "+3"
+   ]
+  ]
+ },
+ {
+  "start": [
+   "176,25",
+   "204,50",
+   "130,25",
+   "186,50",
+   "136,50",
+   "189,75"
+  ],
+  "end": [
+   "175,25",
+   "205,75",
+   "129,50",
+   "188,75",
+   "136,75",
+   "193,00"
+  ],
+  "sessions": [
+   [
+    "-1",
+    "+1",
+    "+0",
+    "+2",
+    "+0",
+    "+3"
+   ],
+   [
+    "-1",
+    "+2",
+    "-1",
+    "+2",
+    "+1",
+    "+3"
+   ],
+   [
+    "-1",
+    "+1",
+    "-1",
+    "+2",
+    "+0",
+    "+3"
+   ],
+   [
+    "-1",
+    "+1",
+    "-1",
+    "+3",
+    "+0",
+    "+4"
+   ]
+  ]
+ },
+ {
+  "start": [
+   "175,25",
+   "205,75",
+   "129,50",
+   "188,75",
+   "136,75",
+   "193,00"
+  ],
+  "end": [
+   "176,00",
+   "206,50",
+   "131,25",
+   "189,75",
+   "138,50",
+   "194,75"
+  ],
+  "sessions": [
+   [
+    "+1",
+    "+1",
+    "+2",
+    "+1",
+    "+2",
+    "+2"
+   ],
+   [
+    "+1",
+    "0",
+    "+1",
+    "+1",
+    "+2",
+    "+2"
+   ],
+   [
+    "+1",
+    "+1",
+    "+2",
+    "+1",
+    "+2",
+    "+2"
+   ],
+   [
+    "0",
+    "+1",
+    "+2",
+    "+1",
+    "+1",
+    "+1"
+   ]
+  ],
+  "sessionLabels": [
+   "Day 7 · 8AM + 12AM",
+   "Day 7 · 4PM + 8PM",
+   "Day 8 · 8AM + 12AM",
+   "Day 8 · 4PM + 8PM"
+  ],
+  "sourceDays": [
+   7,
+   8
+  ]
+ },
+ {
+  "start": [
+   "176,00",
+   "206,50",
+   "131,25",
+   "189,75",
+   "138,50",
+   "194,75"
+  ],
+  "end": [
+   "177,00",
+   "207,00",
+   "133,00",
+   "190,50",
+   "140,50",
+   "196,75"
+  ],
+  "sessions": [
+   [
+    "+1",
+    "0",
+    "+2",
+    "0",
+    "+2",
+    "+2"
+   ],
+   [
+    "+1",
+    "+1",
+    "+1",
+    "+1",
+    "+2",
+    "+2"
+   ],
+   [
+    "+1",
+    "+1",
+    "+2",
+    "+1",
+    "+2",
+    "+2"
+   ],
+   [
+    "+1",
+    "0",
+    "+2",
+    "+1",
+    "+2",
+    "+2"
+   ]
+  ],
+  "sessionLabels": [
+   "Day 9 · 8AM + 12AM",
+   "Day 9 · 4PM + 8PM",
+   "Day 10 · 8AM + 12AM",
+   "Day 10 · 4PM + 8PM"
+  ],
+  "sourceDays": [
+   9,
+   10
+  ]
+ },
+ {
+  "start": [
+   "177,00",
+   "207,00",
+   "133,00",
+   "190,50",
+   "140,50",
+   "196,75"
+  ],
+  "end": [
+   "177,75",
+   "207,75",
+   "134,75",
+   "191,50",
+   "142,25",
+   "198,50"
+  ],
+  "sessions": [
+   [
+    "+1",
+    "+1",
+    "+1",
+    "+1",
+    "+2",
+    "+2"
+   ],
+   [
+    "0",
+    "+1",
+    "+2",
+    "+1",
+    "+1",
+    "+2"
+   ],
+   [
+    "+1",
+    "0",
+    "+2",
+    "+1",
+    "+2",
+    "+1"
+   ],
+   [
+    "+1",
+    "+1",
+    "+2",
+    "+1",
+    "+2",
+    "+2"
+   ]
+  ],
+  "sessionLabels": [
+   "Day 11 · 8AM + 12AM",
+   "Day 11 · 4PM + 8PM",
+   "Day 12 · 8AM + 12AM",
+   "Day 12 · 4PM + 8PM"
+  ],
+  "sourceDays": [
+   11,
+   12
+  ]
+ }
+];
+// Новая схема: Day 7–9 объединяют соседние пары сеансов внутри двух исходных дней.: Day 7–9 объединяют соседние пары сеансов внутри двух исходных дней.: Day 7–9 объединяют соседние пары сеансов внутри двух исходных дней. с Day 7, два соседних назначения объединены в один сеанс.
 // Суммируем значения по каждой стропе, исходные назначения сохраняем для таблицы.
-function hexSumPair(a,b){return a.map((v,i)=>{const n=hexNumber(v)+hexNumber(b[i]);return n>0?'+'+n:String(n)})}
-HEX_STAGES.forEach((st,i)=>{if(i>=7){st.originalSessions=st.sessions.map(x=>x.slice());st.sessions=[hexSumPair(st.originalSessions[0],st.originalSessions[1]),hexSumPair(st.originalSessions[2],st.originalSessions[3])];st.sessionLabels=['8AM + 12AM','4PM + 8PM'];}});
 const HEX_TABLE_ROWS=[];
 HEX_STAGES.forEach((st,i)=>{HEX_TABLE_ROWS.push({label:`Day ${i}`,values:st.start,start:true});st.sessions.forEach((v,j)=>HEX_TABLE_ROWS.push({label:st.sessionLabels?.[j]||['8AM','12AM','4PM','8PM'][j],values:v}));});
 HEX_TABLE_ROWS.push({label:'Day 13 · итог',values:HEX_STAGES[HEX_STAGES.length-1].end,final:true});
-function hexState(){state.hexapod=state.hexapod&&typeof state.hexapod==='object'?state.hexapod:{stage:0,session:0,done:{}};state.hexapod.stage=Math.max(0,Math.min(HEX_STAGES.length-1,Number(state.hexapod.stage)||0));state.hexapod.session=Math.max(0,Math.min(3,Number(state.hexapod.session)||0));state.hexapod.done=state.hexapod.done&&typeof state.hexapod.done==='object'?state.hexapod.done:{};state.hexapod.chartStrut=Math.max(0,Math.min(5,Number(state.hexapod.chartStrut)||0));return state.hexapod}
+function migrateHexapodGrouping(h){
+ if(h.groupingVersion===3)return h;
+ const old=h.done&&typeof h.done==='object'?h.done:{};
+ const next={};
+ // Day 0–6 unchanged.
+ for(let stage=0;stage<7;stage++)for(let session=0;session<4;session++){
+  const a=Array.isArray(old[`${stage}-${session}`])?old[`${stage}-${session}`]:[];
+  if(a.length)next[`${stage}-${session}`]=a.slice();
+ }
+ // Migrate the original four-session days: a merged session is complete
+ // only when both source sessions were marked for the same strut.
+ for(let pair=0;pair<3;pair++){
+  const sourceStage=7+pair*2,newStage=7+pair;
+  for(let mergedSession=0;mergedSession<4;mergedSession++){
+   const sourceDay=mergedSession<2?sourceStage:sourceStage+1;
+   const first=(mergedSession%2)*2;
+   const a=Array.isArray(old[`${sourceDay}-${first}`])?old[`${sourceDay}-${first}`]:[];
+   const b=Array.isArray(old[`${sourceDay}-${first+1}`])?old[`${sourceDay}-${first+1}`]:[];
+   const marked=a.filter(i=>b.includes(i));
+   if(marked.length)next[`${newStage}-${mergedSession}`]=marked;
+  }
+ }
+ const oldStage=Math.max(0,Number(h.stage)||0),oldSession=Math.max(0,Number(h.session)||0);h.done=next;h.groupingVersion=3;if(oldStage<7){h.stage=oldStage;h.session=Math.min(oldSession,3)}else{h.stage=Math.min(9,7+Math.floor((oldStage-7)/2));h.session=Math.min(3,((oldStage-7)%2)*2+Math.floor(Math.min(oldSession,3)/2))}return h;
+}
+function hexState(){state.hexapod=state.hexapod&&typeof state.hexapod==='object'?state.hexapod:{stage:0,session:0,done:{}};state.hexapod=migrateHexapodGrouping(state.hexapod);state.hexapod.stage=Math.max(0,Math.min(HEX_STAGES.length-1,Number(state.hexapod.stage)||0));state.hexapod.session=Math.max(0,Math.min(3,Number(state.hexapod.session)||0));state.hexapod.done=state.hexapod.done&&typeof state.hexapod.done==='object'?state.hexapod.done:{};state.hexapod.chartStrut=Math.max(0,Math.min(5,Number(state.hexapod.chartStrut)||0));return state.hexapod}
 function hexDone(stage,session){const h=hexState();const v=h.done[`${stage}-${session}`];return Array.isArray(v)?v:[]}
 function hexSessionComplete(stage,session){return hexDone(stage,session).length===6}
 function hexStageComplete(stage){return HEX_STAGES[stage].sessions.every((_,i)=>hexSessionComplete(stage,i))}
@@ -98,14 +657,14 @@ function hexActualMm(strut){let turns=0;HEX_STAGES.forEach((st,si)=>st.sessions.
 function renderHexChart(){const host=$('hexChart');if(!host)return;const W=640,rowH=43,top=18,H=top+6*rowH+25,axis=306,half=220,targets=Array.from({length:6},(_,i)=>hexTargetMm(i)),maxAbs=Math.max(1,...targets.map(Math.abs)),scale=half/maxAbs;let svg=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Накопленное изменение шести строп"><line x1="${axis}" y1="8" x2="${axis}" y2="${H-18}" stroke="#718072" stroke-width="1.6"/><text x="${axis-half}" y="11" text-anchor="middle" fill="#66756b" font-size="10">−${maxAbs.toFixed(1).replace('.',',')} мм</text><text x="${axis}" y="11" text-anchor="middle" fill="#66756b" font-size="10">0</text><text x="${axis+half}" y="11" text-anchor="middle" fill="#66756b" font-size="10">+${maxAbs.toFixed(1).replace('.',',')} мм</text>`;for(let i=0;i<6;i++){const y=top+i*rowH+12,target=targets[i],actual=hexActualMm(i),end=axis+target*scale,now=axis+Math.max(Math.min(actual,target),Math.min(0,target))*scale;const left=Math.min(axis,end),width=Math.abs(end-axis),greenLeft=Math.min(axis,now),greenWidth=Math.abs(now-axis);svg+=`<text x="8" y="${y+4}" fill="#26392e" font-size="12" font-weight="700">Str ${i+1}</text><rect x="${left}" y="${y-7}" width="${Math.max(width,2)}" height="15" rx="7" fill="#D9DED9"/><rect x="${greenLeft}" y="${y-7}" width="${Math.max(greenWidth,actual!==0?2:0)}" height="15" rx="7" fill="#238451"/><text x="630" y="${y+4}" text-anchor="end" fill="#176b43" font-size="12" font-weight="750">${actual>0?'+':''}${actual.toFixed(2).replace('.',',')} мм</text>`}svg+='</svg>';host.innerHTML=svg;const doneStages=HEX_STAGES.filter((_,i)=>hexStageComplete(i)).length;$('hexChartSummary').textContent=`Выполнено ${doneStages} из ${HEX_STAGES.length} этапов · зелёный — выполнено, серый — осталось по плану`}
 
 function renderHexapod(){if(!$('hexapodPanel'))return;const h=hexState();const maxUnlocked=hexMaxUnlocked();if(h.stage>maxUnlocked){h.stage=maxUnlocked;h.session=0;save()}let stage=h.stage,session=h.session;const st=HEX_STAGES[stage],doneCount=st.sessions.filter((_,i)=>hexSessionComplete(stage,i)).length,stageDone=hexStageComplete(stage);const activeStage=stage;
- $('hexStageLabel').textContent=`Этап ${activeStage} из ${HEX_STAGES.length}`;$('hexStageCaption').textContent=activeStage===HEX_STAGES.length-1?'После этого этапа — итог Day 13':`Этап ${activeStage} из ${HEX_STAGES.length}`;$('hexStageFill').style.width=`${Math.round((HEX_STAGES.filter((_,i)=>hexStageComplete(i)).length )/HEX_STAGES.length*100)}%`;$('hexNextStage').textContent=activeStage===HEX_STAGES.length-1?'К итоговым значениям →':'Следующий →';
- $('hexPrevStage').disabled=activeStage===0;$('hexNextStage').disabled=activeStage===HEX_STAGES.length-1?!hexStageComplete(activeStage):!hexStageComplete(activeStage);$('hexPrevStage').style.opacity=activeStage===0?'.35':'1';$('hexNextStage').style.opacity=$('hexNextStage').disabled?'.38':'1';const stageSteps=$('hexStageSteps');stageSteps.innerHTML='';for(let si=0;si<HEX_STAGES.length;si++){const complete=hexStageComplete(si),locked=si>maxUnlocked,b=document.createElement('button');b.type='button';b.textContent=complete?'✓':locked?'·':String(si);b.disabled=locked;b.className=(complete?'done ':'')+(si===activeStage?'active ':'')+(locked?'locked':'');b.setAttribute('aria-label',`Этап ${si}${complete?', завершён':locked?', пока заблокирован':''}`);b.onclick=()=>{if(si>hexMaxUnlocked())return;h.stage=si;h.session=0;h.feedback='';save();renderHexapod()};stageSteps.append(b)}
+ $('hexStageLabel').textContent=`День ${activeStage} из ${HEX_STAGES.length}`;$('hexStageCaption').textContent=activeStage===HEX_STAGES.length-1?'После этого дня — итог Day 13':`День ${activeStage} из ${HEX_STAGES.length}`;$('hexStageFill').style.width=`${Math.round((HEX_STAGES.filter((_,i)=>hexStageComplete(i)).length )/HEX_STAGES.length*100)}%`;$('hexNextStage').textContent=activeStage===HEX_STAGES.length-1?'К итоговым значениям →':'Следующий →';
+ $('hexPrevStage').disabled=activeStage===0;$('hexNextStage').disabled=activeStage===HEX_STAGES.length-1?!hexStageComplete(activeStage):!hexStageComplete(activeStage);$('hexPrevStage').style.opacity=activeStage===0?'.35':'1';$('hexNextStage').style.opacity=$('hexNextStage').disabled?'.38':'1';const stageSteps=$('hexStageSteps');stageSteps.innerHTML='';for(let si=0;si<HEX_STAGES.length;si++){const complete=hexStageComplete(si),locked=si>maxUnlocked,b=document.createElement('button');b.type='button';b.textContent=complete?'✓':locked?'·':String(si);b.disabled=locked;b.className=(complete?'done ':'')+(si===activeStage?'active ':'')+(locked?'locked':'');b.setAttribute('aria-label',`День ${si}${complete?', завершён':locked?', пока заблокирован':''}`);b.onclick=()=>{if(si>hexMaxUnlocked())return;h.stage=si;h.session=0;h.feedback='';save();renderHexapod()};stageSteps.append(b)}
  $('hexSessionSummary').textContent=`${doneCount} из ${st.sessions.length} сеансов выполнено`;$('hexStageCheck').classList.toggle('hidden',!stageDone);const status=document.querySelector('.hex-status');if(status){status.textContent=stageDone?'✓ Завершён':'В процессе';status.classList.toggle('stage-done',stageDone)}
  const bars=$('hexSessionBars'),nav=$('hexSessionNav');bars.innerHTML='';nav.innerHTML='';bars.style.gridTemplateColumns=`repeat(${st.sessions.length},minmax(0,1fr))`;nav.style.gridTemplateColumns=`repeat(${st.sessions.length},minmax(0,1fr))`;
  const maxSession=hexMaxSessionUnlocked(stage);if(session>maxSession){h.session=maxSession;session=maxSession;save()}for(let i=0;i<st.sessions.length;i++){const complete=hexSessionComplete(stage,i),locked=i>maxSession,bar=document.createElement('div');bar.className='hex-session-bar'+(complete?' done':i===session?' active':'');bars.append(bar);const b=document.createElement('button');b.type='button';b.textContent=complete?'✓':locked?'·':String(i+1);b.disabled=locked;b.className=(complete?'done ':'')+(i===session?'active ':'')+(locked?'locked':'');b.setAttribute('aria-label',`Сеанс ${i+1}${complete?', выполнен':locked?', пока заблокирован':''}`);b.onclick=()=>{if(i>hexMaxSessionUnlocked(stage))return;h.session=i;h.feedback='';save();renderHexapod()};nav.append(b)}
  $('hexSessionTitle').textContent=`${st.sessionLabels?.[session]||`Сеанс ${session+1}`} · ${session+1} из ${st.sessions.length}`;
  const feedback=$('hexFeedback');feedback.classList.toggle('hidden',!h.feedback);feedback.textContent=h.feedback||'';
- const host=$('hexStruts'),marked=hexDone(stage,session);host.innerHTML='';st.sessions[session].forEach((value,i)=>{const row=document.createElement('div');row.className='hex-strut';const name=document.createElement('span');name.className='hex-strut-name';name.textContent=`Str ${i+1}`;const btn=document.createElement('button');btn.type='button';btn.className='hex-value'+(marked.includes(i)?' done':'');btn.textContent=value.replace('-', '−');btn.setAttribute('aria-pressed',marked.includes(i)?'true':'false');btn.setAttribute('aria-label',`Str ${i+1}: ${value}, ${marked.includes(i)?'выполнено':'отметить выполнение'}`);btn.onclick=()=>{const key=`${stage}-${session}`,arr=hexDone(stage,session),wasComplete=arr.length===6,removing=arr.includes(i);if(removing){const laterKeys=[];for(let si=stage;si<HEX_STAGES.length;si++)for(let ci=0;ci<HEX_STAGES[si].sessions.length;ci++)if(si>stage||ci>session){const k=`${si}-${ci}`;if(hexDone(si,ci).length)laterKeys.push(k)}if(laterKeys.length&&!confirm('После изменения этого сеанса отметки во всех последующих сеансах и этапах будут сняты, чтобы порядок выполнения оставался корректным. Продолжить?'))return;laterKeys.forEach(k=>delete h.done[k])}const next=removing?arr.filter(x=>x!==i):[...arr,i].sort((a,b)=>a-b);h.done[key]=next;if(next.length===6&&!wasComplete){h.feedback=session<st.sessions.length-1?'✓ Сеанс завершён. Переходим к следующему.':stage<HEX_STAGES.length-1?'✓ Все сеансы выполнены. Этап завершён.':'✓ Все этапы выполнены. Ниже итоговые значения Day 13.'}else if(next.length<6)h.feedback='';save();renderHexapod();if(next.length===6&&!wasComplete&&(session<st.sessions.length-1||stage<HEX_STAGES.length-1)){setTimeout(()=>{if(!hexSessionComplete(stage,session))return;const current=hexState();if(current.stage!==stage||current.session!==session)return;if(session<HEX_STAGES[stage].sessions.length-1)current.session=session+1;else{current.stage=Math.min(HEX_STAGES.length-1,stage+1);current.session=0}current.feedback='';save();renderHexapod()},850)}};row.append(name,btn);host.append(row)});
+ const host=$('hexStruts'),marked=hexDone(stage,session);host.innerHTML='';st.sessions[session].forEach((value,i)=>{const row=document.createElement('div');row.className='hex-strut';const name=document.createElement('span');name.className='hex-strut-name';name.textContent=`Str ${i+1}`;const btn=document.createElement('button');btn.type='button';btn.className='hex-value'+(marked.includes(i)?' done':'');btn.textContent=value.replace('-', '−');btn.setAttribute('aria-pressed',marked.includes(i)?'true':'false');btn.setAttribute('aria-label',`Str ${i+1}: ${value}, ${marked.includes(i)?'выполнено':'отметить выполнение'}`);btn.onclick=()=>{const key=`${stage}-${session}`,arr=hexDone(stage,session),wasComplete=arr.length===6,removing=arr.includes(i);if(removing){const laterKeys=[];for(let si=stage;si<HEX_STAGES.length;si++)for(let ci=0;ci<HEX_STAGES[si].sessions.length;ci++)if(si>stage||ci>session){const k=`${si}-${ci}`;if(hexDone(si,ci).length)laterKeys.push(k)}if(laterKeys.length&&!confirm('После изменения этого сеанса отметки во всех последующих сеансах и днях будут сняты, чтобы порядок выполнения оставался корректным. Продолжить?'))return;laterKeys.forEach(k=>delete h.done[k])}const next=removing?arr.filter(x=>x!==i):[...arr,i].sort((a,b)=>a-b);h.done[key]=next;if(next.length===6&&!wasComplete){h.feedback=session<st.sessions.length-1?'✓ Сеанс завершён. Переходим к следующему.':stage<HEX_STAGES.length-1?'✓ Все сеансы выполнены. День завершён.':'✓ Все дни выполнены. Ниже итоговые значения Day 13.'}else if(next.length<6)h.feedback='';save();renderHexapod();if(next.length===6&&!wasComplete&&(session<st.sessions.length-1||stage<HEX_STAGES.length-1)){setTimeout(()=>{if(!hexSessionComplete(stage,session))return;const current=hexState();if(current.stage!==stage||current.session!==session)return;if(session<HEX_STAGES[stage].sessions.length-1)current.session=session+1;else{current.stage=Math.min(HEX_STAGES.length-1,stage+1);current.session=0}current.feedback='';save();renderHexapod()},850)}};row.append(name,btn);host.append(row)});
  const measurements=$('hexStageMeasurements');measurements.innerHTML='<div class="hex-measurement-row"><span>Str</span><span>Начало</span><span>Итог</span></div>'+st.start.map((v,i)=>`<div class="hex-measurement-row"><span>Str ${i+1}</span><span>${v}</span><span>${st.end[i]}</span></div>`).join('');renderHexChart();
 }
 function renderHexFullTable(){const t=$('hexFullTable');if(!t)return;t.innerHTML='<thead><tr><th>День / сеанс</th>'+Array.from({length:6},(_,i)=>`<th>Str ${i+1}</th>`).join('')+'</tr></thead><tbody>'+HEX_TABLE_ROWS.map(r=>`<tr class="${r.final?'final-row':r.start?'stage-start':''}"><td>${r.label}</td>${r.values.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')+'</tbody>'}
